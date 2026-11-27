@@ -3,7 +3,7 @@
     "OBSIDIAN_VAULT_PATH": "__HOME__/Obsidian/Palace",
     "DISABLE_AUTOUPDATER": "1"
   },
-  "model": "opus",
+  "model": "sonnet",
   "hooks": {
     "Stop": [
       {
@@ -85,6 +85,9 @@
     },
     "claude-fable-5-1": {
       "effortLevel": "high"
+    },
+    "claude-sonnet-5-5": {
+      "effortLevel": "medium"
     }
   },
   "skipDangerousModePermissionPrompt": true,
