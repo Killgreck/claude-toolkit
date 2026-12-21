@@ -3,7 +3,7 @@
     "OBSIDIAN_VAULT_PATH": "__HOME__/Obsidian/Palace",
     "DISABLE_AUTOUPDATER": "1"
   },
-  "model": "sonnet",
+  "model": "opus",
   "hooks": {
     "Stop": [
       {
