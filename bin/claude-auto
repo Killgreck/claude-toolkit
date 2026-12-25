@@ -4,6 +4,39 @@
 CLAUDE="${RELEVO_CLAUDE_BIN:-__HOME__/.local/bin/claude}"
 CFG="${RELEVO_CONFIG_DIR:-$HOME/.config/claude-relevo}"
 
+# Remote Control solo funciona directo contra api.anthropic.com: se salta el proxy
+# y se limpia lo heredado de una sesion que ya venia por el proxy.
+directo=""
+case "${1:-}" in rc|remote-control) directo=1 ;; esac
+for arg in "$@"; do
+  case "$arg" in
+    --) break ;;
+    --rc|--rc=*|--remote-control|--remote-control=*) directo=1 ;;
+  esac
+done
+if [ -n "$directo" ]; then
+  unset ANTHROPIC_BASE_URL
+  otras="$(printf '%s\n' "${ANTHROPIC_CUSTOM_HEADERS:-}" | grep -vi '^x-relevo-llave:')"
+  if [ -n "$otras" ]; then export ANTHROPIC_CUSTOM_HEADERS="$otras"; else unset ANTHROPIC_CUSTOM_HEADERS; fi
+  echo "claude-auto: Remote Control va directo, sin rotar cuentas." >&2
+  # Pedido del usuario (2026-12-24): las sesiones remotas no preguntan permisos.
+  # Si se pasa un modo a mano, se respeta ese.
+  modo=1
+  for arg in "$@"; do
+    case "$arg" in
+      --) break ;;
+      --permission-mode|--permission-mode=*|--dangerously-skip-permissions|-h|--help) modo="" ;;
+    esac
+  done
+  if [ -n "$modo" ]; then
+    case "$1" in
+      rc|remote-control) sub="$1"; shift; set -- "$sub" --permission-mode bypassPermissions "$@" ;;
+      *) set -- --permission-mode bypassPermissions "$@" ;;
+    esac
+  fi
+  exec "$CLAUDE" "$@"
+fi
+
 PUERTO="${RELEVO_PUERTO:-}"
 if [ -z "$PUERTO" ] && [ -r "$CFG/cuentas.json" ]; then
   PUERTO="$(grep -o '"puerto"[[:space:]]*:[[:space:]]*[0-9]*' "$CFG/cuentas.json" 2>/dev/null | grep -o '[0-9]*$' | head -n1)"
