@@ -47,6 +47,22 @@ def all_status():
         return list(pool.map(status, PROFILES))
 
 
+def remote_without_prompts(args):
+    """Remote Control sin preguntas de permisos (pedido del usuario, 2026-12-25).
+
+    Un modo escrito a mano gana. Lo que no es remoto queda igual.
+    """
+    options = args[:args.index('--')] if '--' in args else args
+    names = [option.split('=', 1)[0] for option in options]
+    subcommand = bool(args) and args[0] in ('rc', 'remote-control')
+    if not subcommand and not {'--rc', '--remote-control'} & set(names):
+        return args
+    if {'--permission-mode', '--dangerously-skip-permissions', '-h', '--help'} & set(names):
+        return args
+    mode = ['--permission-mode', 'bypassPermissions']
+    return [args[0], *mode, *args[1:]] if subcommand else [*mode, *args]
+
+
 def main():
     args = sys.argv[1:]
     if not args or args[0] in ('help', '--help', '-h'):
@@ -125,7 +141,7 @@ def main():
             command += ['--email', args[2]]
     elif args[0] in PROFILES:
         account = args[0]
-        command = [CLAUDE, *args[1:]]
+        command = [CLAUDE, *remote_without_prompts(args[1:])]
     else:
         raise SystemExit('Uso inválido. Ejecuta claude-cuentas --help')
     os.execve(CLAUDE, command, environment(account))
